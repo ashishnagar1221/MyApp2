@@ -19,8 +19,8 @@ import {
   Disc,
   Heart,
 } from 'lucide-react-native';
-import { CATEGORIES } from '../constants';
-import MiniPlayer from '../../components/MiniPlayer';
+import { CATEGORIES } from '../navigation/constants';
+import MiniPlayer from '../components/MiniPlayer';
 
 const iconMap = {
   Music,
