@@ -63,8 +63,7 @@ const DUMMY_AUDIOS = [
 // ------------------------------------------------------------------------
 // SCREEN IMPLEMENTATION
 // ------------------------------------------------------------------------
-export default function CategoryScreen({navigation}) {
-
+export default function CategoryScreen({ navigation,setUserToken }) {
   const [audios, setAudios] = useState(DUMMY_AUDIOS);
   const [loading, setLoading] = useState(false);
   const [isShuffled, setIsShuffled] = useState(false);
@@ -74,7 +73,7 @@ export default function CategoryScreen({navigation}) {
     setIsShuffled(!isShuffled);
   };
 
-  const convertAudioToTrack = (audio) => ({
+  const convertAudioToTrack = audio => ({
     id: audio._id,
     title: audio.title,
     artist: audio.artist,
@@ -100,6 +99,11 @@ export default function CategoryScreen({navigation}) {
     console.log('▶️ Play All starting with:', tracks[0]);
   };
 
+  const logOut = async () => {
+    await AsyncStorage.removeItem('userToken');
+    setUserToken(null)
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -111,13 +115,19 @@ export default function CategoryScreen({navigation}) {
         <SafeAreaView style={styles.safeArea}>
           {/* HEADER */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => {}} style={styles.backButton}>
+            <TouchableOpacity
+              onPress={() => logOut()}
+              style={styles.backButton}
+            >
               <ChevronLeft size={28} color="#fff" />
             </TouchableOpacity>
 
             <Text style={styles.headerTitle}>Category</Text>
 
-            <TouchableOpacity onPress={toggleShuffle} style={styles.shuffleButton}>
+            <TouchableOpacity
+              onPress={toggleShuffle}
+              style={styles.shuffleButton}
+            >
               <Shuffle size={22} color={isShuffled ? '#1DB954' : '#fff'} />
             </TouchableOpacity>
           </View>
@@ -151,9 +161,7 @@ export default function CategoryScreen({navigation}) {
                   </LinearGradient>
                 </TouchableOpacity>
 
-                <Text style={styles.trackCount}>
-                  {audios.length} tracks
-                </Text>
+                <Text style={styles.trackCount}>{audios.length} tracks</Text>
               </View>
 
               {/* TRACK LIST */}
@@ -162,7 +170,7 @@ export default function CategoryScreen({navigation}) {
                   key={audio._id}
                   style={styles.trackItem}
                   // onPress={() => handleTrackPress(audio, index)}
-                  onPress={() => navigation.navigate("Player")}
+                  onPress={() => navigation.navigate('Player')}
                 >
                   <View style={styles.trackLeft}>
                     <Image

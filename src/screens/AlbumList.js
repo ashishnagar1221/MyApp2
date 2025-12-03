@@ -21,6 +21,7 @@ import {
 } from 'lucide-react-native';
 import { CATEGORIES } from '../navigation/constants';
 import MiniPlayer from '../components/MiniPlayer';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const iconMap = {
   Music,
@@ -33,12 +34,13 @@ const iconMap = {
   Heart,
 };
 
-const handleLogout = () => {
+const logOut = async () => {
+   
+  };
 
-}
 
 
-const AlbumList = ({navigation}) => {
+const AlbumList = ({navigation,setUserToken}) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -65,7 +67,10 @@ const AlbumList = ({navigation}) => {
                 </Text>
               </View>
               <TouchableOpacity
-                onPress={() => navigation.navigate('Login')}
+                onPress={async() =>{
+                   await AsyncStorage.removeItem('userToken');
+                   setUserToken(null)
+                } }
                 // onPress={handleLogout}
                 style={styles.logoutButton}
               >

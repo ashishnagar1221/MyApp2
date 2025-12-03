@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Music } from 'lucide-react-native';
 import { useState } from 'react';
 import {
@@ -13,8 +14,9 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Toast from 'react-native-toast-message';
+import { loginUser } from '../../api/userApi';
 
-const LoginScreen = ({ navigation }) => {
+const LoginScreen = ({ navigation,setUserToken }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -23,6 +25,24 @@ const LoginScreen = ({ navigation }) => {
   const handleLogin = async () => {
     if (!email || !password)
       return Toast.show({ type: 'error', text1: 'Fill all fields' });
+    setIsLoading(true);
+    try {
+      const res = await loginUser(email, password);
+      await AsyncStorage.setItem('userToken', res.data.token);
+      setUserToken(res.data.token)
+      Toast.show({ type: 'success', text1: 'Login successful!' });
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'Category' }],
+      });
+    } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: error.response?.data?.message || 'Login failed',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -82,7 +102,7 @@ const LoginScreen = ({ navigation }) => {
 
             <TouchableOpacity
               style={[styles.button, isLoading && styles.buttonDisabled]}
-              onPress={() => navigation.navigate('AlbumList')}
+              onPress={() => handleLogin()}
               disabled={isLoading}
             >
               {isLoading ? (
