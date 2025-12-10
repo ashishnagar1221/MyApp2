@@ -6,6 +6,7 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
+  ImageBackground,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -22,6 +23,8 @@ import {
 import { CATEGORIES } from '../navigation/constants';
 import MiniPlayer from '../components/MiniPlayer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useState } from 'react';
+import { categoryList } from '../api/categoryApi';
 
 const iconMap = {
   Music,
@@ -34,13 +37,18 @@ const iconMap = {
   Heart,
 };
 
-const logOut = async () => {
-   
-  };
+const logOut = async () => {};
 
+const AlbumList = ({ navigation, setUserToken }) => {
+  const [CategoryList, setCategoryList] = useState([]);
 
+  useEffect(() => {
+    categoryList().then(result => {
+      setCategoryList(result.data);
+      console.log(result.data)
+    });
+  }, []);
 
-const AlbumList = ({navigation,setUserToken}) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -52,10 +60,6 @@ const AlbumList = ({navigation,setUserToken}) => {
         <SafeAreaView style={styles.safeArea}>
           <ScrollView
             style={styles.scrollView}
-            // contentContainerStyle={[
-            //   styles.scrollContent,
-            //   currentTrack && styles.scrollContentWithPlayer,
-            // ]}
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.header}>
@@ -67,11 +71,10 @@ const AlbumList = ({navigation,setUserToken}) => {
                 </Text>
               </View>
               <TouchableOpacity
-                onPress={async() =>{
-                   await AsyncStorage.removeItem('userToken');
-                   setUserToken(null)
-                } }
-                // onPress={handleLogout}
+                onPress={async () => {
+                  await AsyncStorage.removeItem('userToken');
+                  setUserToken(null);
+                }}
                 style={styles.logoutButton}
               >
                 <LogOut size={24} color="#fff" />
@@ -81,27 +84,22 @@ const AlbumList = ({navigation,setUserToken}) => {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Browse by Category</Text>
               <View style={styles.categoriesGrid}>
-                {CATEGORIES.map(category => {
-                  const IconComponent = iconMap[category.icon] || Music;
+                {CategoryList.map(category => {
                   return (
                     <TouchableOpacity
                       key={category.id}
                       style={styles.categoryCard}
-                      // onPress={() => handleCategoryPress(category.id)}
                       onPress={() => navigation.navigate('Category')}
                       activeOpacity={0.8}
                     >
-                      <LinearGradient
-                        colors={['#282828', '#1a1a1a']}
-                        style={styles.categoryGradient}
+                      <ImageBackground
+                        source={{
+                          uri: `http://192.168.29.143:3600/${category.thumbnail.replace(/\\/g, "/")}`,
+                        }}
+                        style={styles.container}
+                        resizeMode="cover"
                       >
-                        <IconComponent
-                          size={32}
-                          color="#1DB954"
-                          strokeWidth={2}
-                        />
-                        <Text style={styles.categoryName}>{category.name}</Text>
-                      </LinearGradient>
+                      </ImageBackground>
                     </TouchableOpacity>
                   );
                 })}

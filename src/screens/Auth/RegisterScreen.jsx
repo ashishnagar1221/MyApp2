@@ -12,8 +12,9 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'react-native-linear-gradient';
 import { Music } from 'lucide-react-native';
+import { registerUser } from '../../api/userApi';
 
-const RegisterScreen = ({navigation}) => {
+const RegisterScreen = ({ navigation }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,12 +22,42 @@ const RegisterScreen = ({navigation}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleRegister = () => {
-    console.log(name,email, error)
-  }
+  const handleRegister = async () => {
+    if (!name || !email || !password || !confirmPassword) {
+      setError('Please fill in all fields');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters');
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+
+    const result = await registerUser(email, password);
+
+    setIsLoading(false);
+
+    console.log(result)
+    if (result.data.success) {
+      navigation.navigate('Verify',{email});
+    } else {
+      setError(result.error || 'Registration failed');
+    }
+  };
 
   return (
-     <LinearGradient colors={['#121212', '#1a1a1a', '#282828']} style={styles.container}>
+    <LinearGradient
+      colors={['#121212', '#1a1a1a', '#282828']}
+      style={styles.container}
+    >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
@@ -104,7 +135,7 @@ const RegisterScreen = ({navigation}) => {
 
             <TouchableOpacity
               style={[styles.button, isLoading && styles.buttonDisabled]}
-              onPress={() => navigation.navigate('Verify')}
+              onPress={() => handleRegister()}
               disabled={isLoading}
             >
               {isLoading ? (
@@ -124,10 +155,10 @@ const RegisterScreen = ({navigation}) => {
         </ScrollView>
       </KeyboardAvoidingView>
     </LinearGradient>
-  )
-}
+  );
+};
 
-export default RegisterScreen
+export default RegisterScreen;
 
 const styles = StyleSheet.create({
   container: {

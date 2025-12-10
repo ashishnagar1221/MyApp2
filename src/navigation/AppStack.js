@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AlbumList from '../screens/AlbumList';
 import SubCategoryScreen from '../screens/SubCategoryScreen';
 import CategoryScreen from '../screens/CategoryScreen';
-import { MusicPlayerScreen } from '../screens/MusicPlayerScreen';
+import MusicPlayerScreen  from '../screens/MusicPlayerScreen';
 
 const Stack = createNativeStackNavigator();
 

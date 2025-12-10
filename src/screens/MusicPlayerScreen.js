@@ -32,11 +32,8 @@ function formatTime(ms) {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-export default function PlayerScreenSkeleton() {
-
-  // ------------------------------------------------------
-  // DUMMY TRACK DATA
-  // ------------------------------------------------------
+export default function MusicPlayerScreen() {
+  
   const [currentTrack] = useState({
     title: 'Dawn Chorus',
     artist: 'Thom Yorke',

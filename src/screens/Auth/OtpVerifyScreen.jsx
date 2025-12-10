@@ -11,17 +11,28 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ShieldCheck } from 'lucide-react-native';
+import { verifyUser } from '../../api/userApi';
 
-const OtpVerifyScreen = ({ navigation }) => {
+const OtpVerifyScreen = ({ navigation, route }) => {
   const [code, setCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-   const email = "email";
+  const { email } = route.params;
 
-   const handleVerify = () =>{
-    console.log("hehehekhi");
-    
-   }
+  const handleVerify = async () => {
+    if (!code) {
+      setError('Please enter verification code');
+      return;
+    }
+    if (code.length !== 6) {
+      setError('Please enter a valid verification code');
+    }
+    setIsLoading(true);
+    setError('');
+    const result = await verifyUser(email, code);
+    console.log(result);
+    navigation.navigate('Login');
+  };
 
   return (
     <LinearGradient
