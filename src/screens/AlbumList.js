@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -6,48 +7,97 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
-  ImageBackground,
+  ActivityIndicator,
+  Image,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearGradient } from 'react-native-linear-gradient';
 import {
-  LogOut,
-  Music2,
-  Music,
-  Guitar,
-  Mic,
-  Radio,
-  Music4,
-  Disc,
-  Heart,
+  ChevronLeft,
+  Play,
+  PlayCircle,
+  Shuffle,
+  Lock,
 } from 'lucide-react-native';
-import { CATEGORIES } from '../navigation/constants';
-import MiniPlayer from '../components/MiniPlayer';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useState } from 'react';
-import { categoryList } from '../api/categoryApi';
+import { audioList } from '../api/audioApi';
+import { useRoute } from '@react-navigation/native';
+import LockedPopup from '../components/LockedPopup';
 
-const iconMap = {
-  Music,
-  Guitar,
-  Mic,
-  Radio,
-  Music2,
-  Music4,
-  Disc,
-  Heart,
-};
-
-const logOut = async () => {};
+const DUMMY_AUDIOS = [
+  {
+    _id: '1',
+    title: 'Lose It',
+    artist: 'Austra',
+    album: 'Future Politics',
+    poster: { url: 'https://picsum.photos/200/300?random=1' },
+    file: { url: 'https://dummy-audio-url-1.mp3' },
+    duration: 210,
+  },
+  {
+    _id: '2',
+    title: 'White Sky',
+    artist: 'Vampire Weekend',
+    poster: { url: 'https://picsum.photos/200/300?random=2' },
+    file: { url: 'https://dummy-audio-url-2.mp3' },
+    duration: 185,
+  },
+  {
+    _id: '3',
+    title: 'Show Me How',
+    artist: 'Men I Trust',
+    poster: { url: 'https://picsum.photos/200/300?random=3' },
+    file: { url: 'https://dummy-audio-url-3.mp3' },
+    duration: 190,
+  },
+  {
+    _id: '4',
+    title: 'Dawn Chorus',
+    artist: 'Thom Yorke',
+    poster: { url: 'https://picsum.photos/200/300?random=4' },
+    file: { url: 'https://dummy-audio-url-4.mp3' },
+    duration: 250,
+  },
+  {
+    _id: '5',
+    title: 'Need',
+    artist: 'Pinegrove',
+    poster: { url: 'https://picsum.photos/200/300?random=5' },
+    file: { url: 'https://dummy-audio-url-5.mp3' },
+    duration: 200,
+  },
+];
 
 const AlbumList = ({ navigation, setUserToken }) => {
-  const [CategoryList, setCategoryList] = useState([]);
+  const [audios, setAudios] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [isShuffled, setIsShuffled] = useState(false);
+  const [currentTrack, setCurrentTrack] = useState(null);
+
+  const [visible, setVisible] = useState(false);
+
+  const route = useRoute();
+  const subCategory = route.params;
 
   useEffect(() => {
-    categoryList().then(result => {
-      setCategoryList(result.data);
-      console.log(result.data)
+    audioList(subCategory?.id).then(result => {
+      console.log(subCategory, result.data);
+      setAudios(result?.data?.audios);
     });
   }, []);
+
+  const toggleShuffle = () => {
+    setIsShuffled(!isShuffled);
+  };
+
+  const handleTrackPress = (audio, index) => {
+    navigation.navigate('Player');
+  };
+
+  const handlePlayAll = () => {};
+
+  const logOut = async () => {
+    await AsyncStorage.removeItem('userToken');
+    setUserToken(null);
+  };
 
   return (
     <View style={styles.container}>
@@ -55,165 +105,179 @@ const AlbumList = ({ navigation, setUserToken }) => {
       <LinearGradient
         colors={['#1DB954', '#1a1a1a', '#121212']}
         style={styles.gradient}
-        locations={[0, 0.3, 0.5]}
+        locations={[0, 0.25, 0.4]}
       >
         <SafeAreaView style={styles.safeArea}>
-          <ScrollView
-            style={styles.scrollView}
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.header}>
-              <View>
-                <Text style={styles.greeting}>Welcome back,</Text>
-                <Text style={styles.userName}>
-                  {'Music Lover'}
-                  {/* {user?.name || 'Music Lover'} */}
-                </Text>
-              </View>
-              <TouchableOpacity
-                onPress={async () => {
-                  await AsyncStorage.removeItem('userToken');
-                  setUserToken(null);
-                }}
-                style={styles.logoutButton}
-              >
-                <LogOut size={24} color="#fff" />
-              </TouchableOpacity>
-            </View>
+          {/* HEADER */}
+          <View style={styles.header}>
+            <TouchableOpacity
+              onPress={() => logOut()}
+              style={styles.backButton}
+            >
+              <ChevronLeft size={28} color="#fff" />
+            </TouchableOpacity>
 
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Browse by Category</Text>
-              <View style={styles.categoriesGrid}>
-                {CategoryList.map(category => {
-                  return (
-                    <TouchableOpacity
-                      key={category.id}
-                      style={styles.categoryCard}
-                      onPress={() => navigation.navigate('Category')}
-                      activeOpacity={0.8}
-                    >
-                      <ImageBackground
-                        source={{
-                          uri: `http://192.168.29.143:3600/${category.thumbnail.replace(/\\/g, "/")}`,
-                        }}
-                        style={styles.container}
-                        resizeMode="cover"
-                      >
-                      </ImageBackground>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
+            <Text style={styles.headerTitle}>Category</Text>
 
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Recently Played</Text>
-              <View style={styles.emptyState}>
-                <Music2 size={48} color="#666" />
-                <Text style={styles.emptyText}>No recent tracks</Text>
-                <Text style={styles.emptySubtext}>
-                  Start listening to see your history
-                </Text>
-              </View>
+            <TouchableOpacity
+              onPress={toggleShuffle}
+              style={styles.shuffleButton}
+            >
+              <Shuffle size={22} color={isShuffled ? '#1DB954' : '#fff'} />
+            </TouchableOpacity>
+          </View>
+
+          {/* CONTENT */}
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color="#1DB954" />
             </View>
-          </ScrollView>
+          ) : (
+            <ScrollView
+              style={styles.scrollView}
+              contentContainerStyle={[
+                styles.scrollContent,
+                currentTrack && styles.scrollContentWithPlayer,
+              ]}
+            >
+              {/* PLAY ALL SECTION */}
+              <View style={styles.playAllContainer}>
+                <TouchableOpacity
+                  style={styles.playAllButton}
+                  onPress={handlePlayAll}
+                  activeOpacity={0.8}
+                >
+                  <LinearGradient
+                    colors={['#1DB954', '#1aa34a']}
+                    style={styles.playAllGradient}
+                  >
+                    <PlayCircle size={28} color="#fff" />
+                    <Text style={styles.playAllText}>Play All</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+
+                <Text style={styles.trackCount}>{audios.length} tracks</Text>
+              </View>
+
+              {/* TRACK LIST */}
+              {audios.map((audio, index) => (
+                <TouchableOpacity
+                  key={audio.id}
+                  style={styles.trackItem}
+                  onPress={() =>
+                    audio.locked === true
+                      ? setVisible(!visible)
+                      : handleTrackPress(audio, index)
+                  }
+                >
+                  <View style={styles.trackLeft}>
+                    <Image
+                      // source={{ uri: audio.poster.url }}
+                      style={styles.trackImage}
+                    />
+
+                    <View style={styles.trackInfo}>
+                      <Text style={styles.trackTitle} numberOfLines={1}>
+                        {audio.title}
+                      </Text>
+                      <Text style={styles.trackArtist} numberOfLines={1}>
+                        {/* {audio.artist} */} ShiVam Kingg Singhh
+                      </Text>
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    style={styles.playButton}
+                    // onPress={() => handleTrackPress(audio, index)}
+                  >
+                    {audio.locked ? (
+                      <Lock size={20} color="#1DB954" />
+                    ) : (
+                      <Play size={20} color="#1DB954" />
+                    )}
+                  </TouchableOpacity>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          )}
         </SafeAreaView>
       </LinearGradient>
-
-      <MiniPlayer />
+      <LockedPopup
+        visible={visible}
+        setVisible={setVisible}
+        navigation={navigation}
+      />
     </View>
   );
 };
 
 export default AlbumList;
 
+// ------------------------------------------------------------------------
+// STYLES
+// ------------------------------------------------------------------------
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#121212',
-  },
-  gradient: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 32,
-  },
-  scrollContentWithPlayer: {
-    paddingBottom: 96,
-  },
+  container: { flex: 1, backgroundColor: '#121212' },
+  gradient: { flex: 1 },
+  safeArea: { flex: 1 },
+
   header: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
+  backButton: { padding: 8 },
+  headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#fff' },
+  shuffleButton: { padding: 10 },
+
+  scrollView: { flex: 1 },
+  scrollContent: { padding: 20 },
+  scrollContentWithPlayer: { paddingBottom: 96 },
+
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+
+  /** PLAY ALL */
+  playAllContainer: {
+    marginBottom: 24,
+    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 32,
   },
-  greeting: {
-    fontSize: 16,
-    color: '#fff',
-    opacity: 0.9,
-  },
-  userName: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginTop: 4,
-  },
-  logoutButton: {
-    padding: 8,
-  },
-  section: {
-    marginTop: 24,
-    paddingHorizontal: 20,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginBottom: 16,
-  },
-  categoriesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  categoryCard: {
-    width: '48%',
-    aspectRatio: 1,
-    borderRadius: 12,
+  playAllButton: {
+    borderRadius: 24,
     overflow: 'hidden',
   },
-  categoryGradient: {
-    flex: 1,
-    padding: 16,
-    justifyContent: 'space-between',
-  },
-  categoryName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  emptyState: {
+  playAllGradient: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 48,
     gap: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
   },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#999',
-    marginTop: 8,
+  playAllText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  trackCount: { color: '#b3b3b3', fontSize: 14, fontWeight: '600' },
+
+  /** TRACK ITEMS */
+  trackItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 8,
+    marginBottom: 8,
   },
-  emptySubtext: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
+
+  trackLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+
+  trackImage: { width: 56, height: 56, borderRadius: 8 },
+
+  trackInfo: { flex: 1, marginLeft: 12 },
+  trackTitle: { fontSize: 16, fontWeight: '600', color: '#fff' },
+  trackArtist: { fontSize: 14, color: '#b3b3b3' },
+
+  playButton: { padding: 8 },
 });

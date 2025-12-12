@@ -1,12 +1,5 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import MusicPlayerScreen from '../screens/MusicPlayerScreen';
-import LoginScreen from '../screens/Auth/LoginScreen';
-import RegisterScreen from '../screens/Auth/RegisterScreen';
-import OtpVerifyScreen from '../screens/Auth/OtpVerifyScreen';
-import AlbumList from '../screens/AlbumList';
-import CategoryScreen from '../screens/CategoryScreen';
-import SubCategoryScreen from '../screens/SubCategoryScreen';
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AppStack from './AppStack';
